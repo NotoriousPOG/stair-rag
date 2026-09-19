@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
+from pathlib import Path
 
 from stair_rag.models import Document
 from stair_rag.paths import data_dir
-from stair_rag.toc import validate_document
+from stair_rag.toc import document_from_markdown
 
 
 @lru_cache(maxsize=1)
@@ -25,40 +26,19 @@ def get_document(doc_id: str) -> Document:
     return docs[doc_id]
 
 
-def list_playbooks() -> list[Document]:
+def load_source(name: str) -> Document:
     docs = load_playbooks()
-    preferred = ["ransomware", "phishing", "siem-triage"]
-    ordered = [docs[key] for key in preferred if key in docs]
-    ordered.extend(doc for key, doc in docs.items() if key not in preferred)
-    return ordered
+    if name in docs:
+        return docs[name]
+    path = Path(name)
+    if path.is_file():
+        return document_from_markdown(
+            path.read_text(encoding="utf-8"),
+            doc_id=path.stem,
+            title=path.stem,
+        )
+    known = ", ".join(sorted(docs))
+    raise FileNotFoundError(f"Unknown document {name!r}. Bundled playbooks: {known}")
 
 
-def tree_payload(doc: Document) -> list[dict[str, object]]:
-    def conv(nid: str) -> dict[str, object]:
-        node = doc.nodes[nid]
-        return {
-            "id": node.id,
-            "title": node.title,
-            "is_leaf": node.is_leaf,
-            "level": node.level,
-            "children": [conv(cid) for cid in node.children],
-        }
 
-    return [conv(rid) for rid in doc.root_ids]
-
-
-def document_card(doc: Document) -> dict[str, object]:
-    report = validate_document(doc)
-    return {
-        "id": doc.id,
-        "title": doc.title,
-        "domain": doc.domain,
-        "source": doc.source,
-        "summary": doc.summary,
-        "leaf_count": report.leaf_count,
-        "node_count": report.node_count,
-        "gold_count": len(doc.gold_queries),
-        "sample_queries": [q.query for q in doc.gold_queries[:4]],
-        "tree": tree_payload(doc),
-        "validation_ok": report.ok,
-    }

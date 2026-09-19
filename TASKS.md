@@ -2,22 +2,24 @@
 
 ## Current phase
 
-Phase 1 complete. Next work is ROADMAP phase 2 (PDF ToC factory).
+Phase 1: README diagram and STAIR RAG CLI.
 
 ## Completed
 
-- [x] Cite STAIR and ship SearchTome numbers as paper results.
-  - Evidence: `tests/test_paper.py` and Paper tab in Playwright (arXiv:2609.03874, Recall@1 82.6 / DSI 76.9 / DPR 68.7 / BM25 59.5 / Mistral 13.8, +7.4, non-leaf < 0.05%).
-  - Skipped: none.
+- [x] Cite STAIR with SearchTome numbers in README and `data/paper/searchtome.json`.
+  - Evidence: `tests/test_paper.py`.
 
-- [x] Implement ToC retrieval engine (chunk, leaf, STAIR-lite) and playbook corpus.
-  - Evidence: `pytest` 11 passed. `stair eval` on 16 gold queries: STAIR-lite 16/16, leaf BM25 15/16, chunk BM25 13/16. Lab query landed on phishing 3.2.
-  - Residual risk: local gold set is authored, not SearchTome.
+- [x] Constrained leaf retriever on playbooks.
+  - Evidence: `stair eval` STAIR-lite 16/16, leaf BM25 15/16, chunk BM25 13/16 on the authored gold set.
 
-- [x] Markdown ToC create/validate workshop.
-  - Evidence: broken sample reports empty-leaf, duplicate-title, parent-body; valid sample reports "ToC is usable. 3 leaves".
-  - Skipped: PDF upload (planned).
+- [x] Markdown ToC validate.
+  - Evidence: `tests/test_toc.py`.
 
-- [x] Visual method, workflow, and lab UI.
-  - Evidence: Playwright at 1440x900 and 375x812. Tabs Method, Lab, Workflow, ToC, Paper. Planned cards labeled Planned.
-  - Residual risk: STAIR-lite is BM25-on-leaves, not the paper LoRA.
+- [x] Remove web demo. README diagram + `stair answer`.
+  - Evidence: no `demo/` or FastAPI. `tests/test_rag.py`. SVG cites Kumar et al. 2026, not Zhou 2023.
+
+## Remaining in later phases
+
+- PDF outline extraction.
+- LLM-induced ToC.
+- Parametric STAIR / constrained LLM generation.

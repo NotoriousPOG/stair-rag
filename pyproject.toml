@@ -5,21 +5,18 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "stair-rag"
 version = "0.1.0"
-description = "Teaching implementation and demo of STAIR (STructure Aware Information Retriever) for table-of-contents retrieval, with a cybersecurity playbook lab."
+description = "STAIR RAG: retrieve a table-of-contents leaf, then answer from that leaf. Teaching implementation of Kumar et al., arXiv:2609.03874, on cybersecurity playbooks."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [{ name = "Stephen Starr" }]
 dependencies = [
-    "fastapi==0.141.1",
-    "uvicorn==0.53.0",
     "pydantic==2.13.5",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest==9.1.1",
-    "httpx==0.28.1",
 ]
 
 [project.scripts]

@@ -1,14 +1,16 @@
 # STAIR-RAG
 
-A teaching repo for **STAIR** (STructure Aware Information Retriever): retrieve by table-of-contents leaf, not by length-based chunk. The demo runs on cybersecurity playbooks, where a ToC is something an IR team can actually write.
+Retrieve a **table of contents leaf**, then answer from that section only.
 
-This is not a reproduction of the paper's Mistral LoRA. SearchTome scores below are the authors' reported numbers.
+This is a teaching implementation of STAIR (STructure Aware Information Retriever). It is not a fine-tune of Mistral, and it is not a reproduction of SearchTome.
+
+![How STAIR retrieval works compared with length-chunk RAG, plus a proposed generate-and-validate ToC pipeline](docs/stair-overview.svg)
 
 ## Paper
 
 Kumar, V., Pulivarthi, M., Kumar, V., Sen, J., Bhat, R. A., & Joshi, S. (2026). *STAIR (STructure Aware Information Retriever): A novel dataset and LLM based retriever for document structure augmentation*. arXiv:2609.03874. https://doi.org/10.48550/arXiv.2609.03874
 
-On **SearchTome** (18 books, 6 domains), STAIR reports:
+On **SearchTome** (18 books, 6 domains) the authors report:
 
 | Method | Recall@1 | Recall@3 | nDCG@3 |
 | --- | ---: | ---: | ---: |
@@ -18,66 +20,54 @@ On **SearchTome** (18 books, 6 domains), STAIR reports:
 | Finetuned DSI | 76.9 | 85.3 | 81.9 |
 | **STAIR** | **82.6** | **90.8** | **87.5** |
 
-STAIR is about **7.4** absolute Recall@1 points above the next best system (DSI). Non-leaf generations stay under **0.05%**. Those figures are Kumar et al. (2026), not this demo.
+STAIR is about **7.4** Recall@1 points above DSI. Non-leaf generations stay under **0.05%**. Those numbers are Kumar et al. (2026), not this repo.
 
-## Why a ToC
+## How it works
 
-Chunk RAG splits a long document into windows of N tokens. Neighboring sentences from different procedures compete, and the model never sees that "3.1 Isolate endpoints" sits under Containment. STAIR keeps the author's outline as the address space: given a query and the full ToC, emit one legal leaf, then read that section.
+Length-based RAG slices a document into windows. Neighboring procedures compete, and the hit has no official name.
 
-The paper's limitation is the same requirement: **you need a table of contents**. Unstructured dumps are out of scope until someone builds a ToC (the authors flag this, and list induced ToCs as future work).
+STAIR keeps the outline as the address space:
 
-## Why playbooks
+1. Index each **leaf** with its ancestor titles and body.
+2. Score the query against those leaves only.
+3. Fail closed if the winner is not a legal leaf.
+4. Generate the answer **only from that leaf**.
 
-Incident response playbooks already look like books: numbered phases, named procedures, clear leaf steps. A SOC can author or generate that outline without waiting for a publisher PDF. That makes STAIR a better fit for ransomware, phishing, and SIEM triage runbooks than for a folder of loose tickets.
+The paper's limitation is real: **you need a table of contents**. Incident-response playbooks already have one (preparation, detection, containment, recovery), so they are a natural corpus.
 
-## What this repo runs
+Generating a ToC for unstructured files, then validating it, is the proposed extension in the diagram. That path is not implemented here.
 
-**STAIR-lite** (local, no GPU):
-
-1. Index each ToC leaf with its ancestor titles plus body.
-2. Score the query with BM25 against those leaves only.
-3. Fail closed if the winner is not a leaf.
-
-Compared in the lab:
-
-- **Chunk BM25**: classic length windows (structure discarded).
-- **Leaf BM25**: one document per leaf, no ToC path in the index (rough analog of DSI identifiers).
-- **STAIR-lite**: ToC path in the index, constrained to leaves.
-
-## Demo
+## Run
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/pytest -q
-.venv/bin/stair demo --host 127.0.0.1 --port 8765
 ```
 
-Open http://127.0.0.1:8765
-
-- **Method**: paper pipeline vs this demo.
-- **Lab**: query a playbook, watch the ToC path, compare retrievers.
-- **Workflow**: proposed playbook RAG loop, including planned PDF and induced-ToC work.
-- **ToC**: create and validate an outline from markdown.
-- **Paper**: citation, SearchTome table, qualitative examples, limitations.
+Answer a playbook question (retrieve leaf, then grounded extractive answer):
 
 ```bash
-.venv/bin/stair query ransomware "When do we isolate an encrypted host?"
-.venv/bin/stair eval
-.venv/bin/stair validate data/samples/broken-playbook.md
+.venv/bin/stair answer ransomware "When do we isolate an encrypted host?"
+.venv/bin/stair answer phishing "A CFO got an email from the CEO to wire money today. What do we do first?"
+.venv/bin/stair answer data/samples/valid-playbook.md "When do we revoke SSO sessions?"
 ```
 
-On the 16 bundled gold queries, STAIR-lite Recall@1 is 16/16, leaf BM25 is 15/16, chunk BM25 is 13/16. That is a tiny authored set for teaching. It is not SearchTome.
+Check a ToC before indexing:
 
-## Planned
+```bash
+.venv/bin/stair validate data/samples/broken-playbook.md
+.venv/bin/stair eval
+```
 
-- PDF outline extraction (PyMuPDF, as in the paper).
-- Human-in-the-loop ToC repair before indexing.
-- LLM-induced ToCs for documents that have no outline.
-- Constrained generation with a real LLM; optional LoRA recipe.
+`stair compare` prints chunk BM25 vs leaf BM25 vs STAIR-lite for the same query.
 
-Until those land, unstructured uploads are validated as markdown outlines, not magically chunked and called STAIR.
+## What this is not
+
+- Not the paper's LoRA on Mistral-7B-Instruct-v0.2.
+- Not SearchTome 82.6% Recall@1.
+- Not a web app. The diagram above is the explainer. The CLI is the project.
 
 ## License
 
-MIT for this teaching code. The paper is CC BY 4.0. IBM, Mistral, and SearchTome are the authors' work; this repo only cites them.
+MIT for this code. The paper is CC BY 4.0.

@@ -118,3 +118,15 @@ class MethodComparison(BaseModel):
     query: str
     document_id: str
     results: list[RetrievalResult]
+
+
+class GroundedAnswer(BaseModel):
+    query: str
+    document_id: str
+    leaf_id: str
+    title: str
+    path: list[str]
+    evidence: str
+    answer: str
+    score: float
+    notes: list[str] = Field(default_factory=list)

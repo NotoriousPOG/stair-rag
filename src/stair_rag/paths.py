@@ -11,7 +11,3 @@ def repo_root() -> Path:
 
 def data_dir() -> Path:
     return repo_root() / "data"
-
-
-def demo_static_dir() -> Path:
-    return repo_root() / "demo" / "static"
