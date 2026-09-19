@@ -1,0 +1,105 @@
+{
+  "citation": {
+    "title": "STAIR (STructure Aware Information Retriever): A novel dataset and LLM based retriever for document structure augmentation",
+    "authors": [
+      "Vineet Kumar",
+      "Meghanadh Pulivarthi",
+      "Vishwajeet Kumar",
+      "Jaydeep Sen",
+      "Riyaz Ahmad Bhat",
+      "Sachindra Joshi"
+    ],
+    "year": 2026,
+    "arxiv": "2609.03874",
+    "doi": "10.48550/arXiv.2609.03874",
+    "url": "https://arxiv.org/abs/2609.03874",
+    "html": "https://arxiv.org/html/2609.03874",
+    "license": "CC BY 4.0",
+    "note": "Work done while the first author was at IBM. First author is currently at Amazon Books Science. Other authors listed with IBM affiliations on the preprint."
+  },
+  "benchmark": {
+    "name": "SearchTome",
+    "books": 18,
+    "domains": 6,
+    "domain_names": [
+      "Education",
+      "Finance",
+      "Law",
+      "Medicine",
+      "Natural Sciences",
+      "Social Sciences"
+    ]
+  },
+  "results": {
+    "recall_at_1": {
+      "Mistral Instruct v0.2": 13.8,
+      "BM25": 59.5,
+      "DPR": 68.7,
+      "DSI": 76.9,
+      "STAIR": 82.6
+    },
+    "recall_at_3": {
+      "Mistral Instruct v0.2": 16.4,
+      "BM25": 77.6,
+      "DPR": 85.4,
+      "DSI": 85.3,
+      "STAIR": 90.8
+    },
+    "ndcg_at_3": {
+      "Mistral Instruct v0.2": 15.4,
+      "BM25": 70.1,
+      "DPR": 78.6,
+      "DSI": 81.9,
+      "STAIR": 87.5
+    },
+    "gain_over_dsi_recall_at_1": 7.4,
+    "stair_non_leaf_percent": 0.05,
+    "dsi_non_leaf_percent": 3.25,
+    "mistral_non_leaf_share_of_errors_percent": 26.81,
+    "stair_error_percent": 18.67,
+    "dsi_error_percent": 24.31,
+    "mistral_error_percent": 86.2,
+    "base_model": "Mistral-7B-Instruct-v0.2",
+    "dsi_backbone": "Same Mistral backbone, finetuned without ToC in the input",
+    "dpr_embedder": "NV-Embed-v2 (Mistral-7B-v0.1 family, MTEB snapshot cited in the paper as of 2025-01-23)"
+  },
+  "limitation": "Evaluation is limited to corpora where a global structure already exists. The authors plan to induce a ToC on standard benchmarks and to test enterprise corpora that already have URL or help-tree structure.",
+  "qualitative": [
+    {
+      "book": "The Whole Child: Development in the Early Years",
+      "query": "How do preschoolers react when caregivers and teachers belittle their autonomous actions?",
+      "gold": "2.2.3 Initiative vs. Guilt (Preschool Years)",
+      "predictions": {
+        "Mistral": "8.3.3 Moral Development (also listed 7.3.2 and the gold leaf among beams)",
+        "BM25": "8.3.2 Moral Development",
+        "DPR": "2.2.2 Autonomy vs. Shame/Doubt (Toddlerhood)",
+        "DSI": "2.2.2 Autonomy vs. Shame/Doubt (Preschool Years) [hallucinated header]",
+        "STAIR": "2.2.3 Initiative vs. Guilt (Preschool Years)"
+      }
+    },
+    {
+      "book": "Nursing Fundamentals",
+      "query": "In what way does a chronic illness affect an elderly person’s ability to perform daily activities?",
+      "gold": "31.3 Applying the Nursing Process",
+      "predictions": {
+        "Mistral": "31.3 Applying the Nursing Process",
+        "BM25": "11.2 Sensory Impairments Basic Concepts",
+        "DPR": "31.2 Basic Concepts",
+        "DSI": "31.2 Basic Concepts",
+        "STAIR": "31.3 Applying the Nursing Process"
+      }
+    },
+    {
+      "book": "Introduction to Comparative Government and Politics",
+      "query": "What are irregular armed organizations and how are they used by states?",
+      "gold": "9.2.1 Institutional channels",
+      "predictions": {
+        "Mistral": "9.3.5 Illiberal and hybrid regimes",
+        "BM25": "15.3.1 Insurgencies/Civil Wars",
+        "DPR": "15.2.2 External State-Sponsored Political Violence (State-Sponsored Terrorism)",
+        "DSI": "15.2.1 Internal State-Sponsored Political Violence (Government Terrorism)",
+        "STAIR": "9.2.1 Institutional channels"
+      }
+    }
+  ]
+}

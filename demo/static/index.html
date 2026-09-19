@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STAIR-RAG lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%230f62fe' width='32' height='32'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='white' font-size='14' font-family='Arial'%3ES%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="Teaching demo of STAIR table-of-contents retrieval (Kumar et al., arXiv:2609.03874) on cybersecurity playbooks.">
+  <link rel="stylesheet" href="/static/styles.css?v=2">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="top-inner">
+      <p class="brand"><strong>STAIR-RAG</strong> lab</p>
+      <nav class="tabs" aria-label="Primary">
+        <button type="button" data-tab="method" aria-controls="panel-method">Method</button>
+        <button type="button" data-tab="lab" aria-controls="panel-lab">Lab</button>
+        <button type="button" data-tab="workflow" aria-controls="panel-workflow">Workflow</button>
+        <button type="button" data-tab="toc" aria-controls="panel-toc">ToC</button>
+        <button type="button" data-tab="paper" aria-controls="panel-paper">Paper</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="panel-method" class="panel" hidden>
+      <div class="wrap">
+        <h1>Retrieve the leaf, not the chunk</h1>
+        <p class="lead">STAIR (Kumar et al., 2026) keeps a document's table of contents as the address space. On SearchTome it reports Recall@1 of 82.6%, about 7.4 points above finetuned DSI. Those scores are the paper's. This lab shows the same idea on incident-response playbooks.</p>
+
+        <div class="split">
+          <article class="tile">
+            <h2>Chunk RAG</h2>
+            <p>The book is sliced into length windows. Neighboring procedures compete. "Isolate" in detection can outrank "Isolate" in containment because the window has more overlapping tokens, not because it is the right step.</p>
+            <ol class="plain">
+              <li>Split on token count</li>
+              <li>Embed or BM25 each window</li>
+              <li>Return a span with no official name</li>
+            </ol>
+          </article>
+          <article class="tile tile-accent">
+            <h2>STAIR</h2>
+            <p>The query plus the full ToC must emit one legal leaf (for example 3.1 Isolate endpoints). Constrained generation refuses invented headers. Hallucinated non-leaves in the paper stay under 0.05%.</p>
+            <ol class="plain">
+              <li>Index section text against ToC titles</li>
+              <li>Score query with the outline in view</li>
+              <li>Return only a valid leaf, then its body</li>
+            </ol>
+          </article>
+        </div>
+
+        <h2>Paper pipeline</h2>
+        <ol class="steps">
+          <li>
+            <h3>Synthetic questions</h3>
+            <p>Each paragraph of a book gets questions. Gold output is the ToC leaf that owns that paragraph.</p>
+          </li>
+          <li>
+            <h3>Fine-tune with the ToC in the prompt</h3>
+            <p>Mistral Instruct v0.2 sees the query and the full outline, then completes the leaf name. DSI is the same backbone without that outline.</p>
+          </li>
+          <li>
+            <h3>Constrained decoding</h3>
+            <p>At inference the vocabulary of answers is the leaf set. Illegal ids fail closed.</p>
+          </li>
+        </ol>
+
+        <h2>What this demo runs</h2>
+        <p>STAIR-lite: BM25 over leaves, with ancestor titles in the index, constrained to leaves. No LoRA, no GPU. Use it to see why playbooks are a natural ToC corpus, then read the paper numbers on the Paper tab.</p>
+      </div>
+    </section>
+
+    <section id="panel-lab" class="panel" hidden>
+      <div class="wrap">
+        <h1>Playbook lab</h1>
+        <p class="lead">Ask a procedure question. STAIR-lite should land on one numbered leaf. Chunk BM25 returns a window. Leaf BM25 hides the outline, closer to DSI.</p>
+
+        <form id="lab-form" class="lab-form">
+          <div class="field">
+            <label for="doc-select">Playbook</label>
+            <select id="doc-select"></select>
+          </div>
+          <div class="field field-grow">
+            <label for="query-input">Query</label>
+            <input id="query-input" type="text" maxlength="500" autocomplete="off" required>
+          </div>
+          <button class="btn-primary" type="submit">Run retrieval</button>
+        </form>
+        <div id="query-chips" class="chips" aria-label="Sample queries"></div>
+        <p id="lab-status" class="status" role="status"></p>
+
+        <div class="lab-grid">
+          <article class="tile">
+            <h2>Table of contents</h2>
+            <p class="hint" id="doc-summary"></p>
+            <div id="tree" class="tree" aria-live="polite"></div>
+          </article>
+          <div class="stack">
+            <div id="compare" class="compare"></div>
+            <article class="tile">
+              <h2>Retrieved leaf</h2>
+              <div id="retrieved" class="retrieved">Run a query to fill this panel.</div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-workflow" class="panel" hidden>
+      <div class="wrap">
+        <h1>Proposed playbook workflow</h1>
+        <p class="lead">STAIR only works if the outline is real. Playbooks already have one: preparation, detection, containment, recovery. Build the ToC on purpose, validate it, then retrieve.</p>
+
+        <ol class="flow">
+          <li>
+            <h2>Author or upload</h2>
+            <p>A ransomware runbook, a BEC procedure, a SIEM triage guide. Headings are the ToC, bodies are leaves.</p>
+          </li>
+          <li>
+            <h2>Extract the outline</h2>
+            <p>Markdown headings work today. PDF bookmarks are planned (the paper used PyMuPDF on open textbooks).</p>
+          </li>
+          <li>
+            <h2>Validate</h2>
+            <p>Every leaf needs body text. Parents must exist. Duplicate titles and numbering gaps are warnings. Errors block indexing.</p>
+          </li>
+          <li>
+            <h2>Index leaves</h2>
+            <p>Do not index random 512-token windows as the primary unit. The leaf id is the document id.</p>
+          </li>
+          <li>
+            <h2>Query with the ToC</h2>
+            <p>The retriever may see the full outline. The answer is a legal leaf, then that section, then a grounded reply.</p>
+          </li>
+          <li>
+            <h2>Cite the section</h2>
+            <p>Analysts get "3.1 Isolate endpoints", not an unnamed chunk. That is the operational payoff.</p>
+          </li>
+        </ol>
+
+        <h2>Why playbooks beat generic PDFs</h2>
+        <p>The paper's limitation is that a global structure must exist. IR teams can write that structure in a day: numbered phases, named steps, owners. A folder of tickets cannot. If your corpus is playbooks, STAIR's constraint is a feature.</p>
+
+        <div class="planned">
+          <article class="tile">
+            <p class="tag">Planned</p>
+            <h2>PDF outline extraction</h2>
+            <p>Read embedded ToCs with PyMuPDF, matching SearchTome construction. Files without an outline are rejected, not silently chunked.</p>
+          </article>
+          <article class="tile">
+            <p class="tag">Planned</p>
+            <h2>Induced ToC</h2>
+            <p>The authors want a ToC created over an unseen corpus. We will propose a hierarchy, require a human accept, then validate before index.</p>
+          </article>
+          <article class="tile">
+            <p class="tag">Planned</p>
+            <h2>Parametric STAIR</h2>
+            <p>Constrained generation with a local LLM, and a LoRA recipe if you want the paper's actual training loop. Illegal leaf ids still fail closed.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-toc" class="panel" hidden>
+      <div class="wrap">
+        <h1>Create and validate a ToC</h1>
+        <p class="lead">Paste markdown with headings. The parser builds a numbered outline, then the validator tells you whether STAIR can use it. PDF upload is planned.</p>
+
+        <form id="toc-form" class="toc-form">
+          <div class="field">
+            <label for="toc-title">Document title</label>
+            <input id="toc-title" type="text" value="Uploaded playbook" maxlength="200">
+          </div>
+          <div class="field-row">
+            <button type="button" class="btn-secondary" id="load-valid">Load valid sample</button>
+            <button type="button" class="btn-secondary" id="load-broken">Load broken sample</button>
+            <label class="file-btn">Upload markdown
+              <input id="toc-file" type="file" accept=".md,.txt,text/markdown,text/plain">
+            </label>
+          </div>
+          <div class="field">
+            <label for="toc-markdown">Markdown</label>
+            <textarea id="toc-markdown" rows="14" maxlength="200000" required></textarea>
+          </div>
+          <div class="field">
+            <label for="toc-query">Optional query after a clean validate</label>
+            <input id="toc-query" type="text" maxlength="500" placeholder="When do we revoke SSO sessions?">
+          </div>
+          <button class="btn-primary" type="submit">Validate ToC</button>
+        </form>
+        <p id="toc-status" class="status" role="status"></p>
+        <div id="toc-report"></div>
+      </div>
+    </section>
+
+    <section id="panel-paper" class="panel" hidden>
+      <div class="wrap">
+        <h1>Kumar et al., 2026</h1>
+        <p class="lead" id="citation-block"></p>
+        <p>STAIR outperforms BM25, finetuned DSI, and DPR on SearchTome. Recall@1 is 82.6%, about 7.4% gain over the next best system (DSI). Non-leaf generations stay under 0.05%.</p>
+
+        <h2>SearchTome averages</h2>
+        <p class="hint">Reported by the paper. Not measured in this repo.</p>
+        <div id="metrics"></div>
+
+        <h2>Limitation</h2>
+        <p id="limitation-text"></p>
+        <p>That is why this lab uses playbooks: the ToC can be authored, tested, and repaired before anyone trusts retrieval.</p>
+
+        <h2>Qualitative examples from the paper</h2>
+        <div id="qualitative"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>Teaching code, MIT. Paper CC BY 4.0. <a href="https://arxiv.org/abs/2609.03874">arXiv:2609.03874</a>. This demo does not reproduce the Mistral LoRA.</p>
+    </div>
+  </footer>
+  <script src="/static/app.js?v=2"></script>
+</body>
+</html>

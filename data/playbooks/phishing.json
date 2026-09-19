@@ -1,0 +1,53 @@
+{
+  "id": "phishing",
+  "title": "Phishing and BEC response playbook",
+  "domain": "cybersecurity",
+  "source": "authored",
+  "summary": "Credential harvest, mailbox-rule BEC, and wire-fraud handling with a ToC a help-desk analyst can follow.",
+  "root_ids": ["1", "2", "3", "4", "5"],
+  "gold_queries": [
+    {
+      "query": "A CFO got an email from the CEO to wire money today. What do we do first?",
+      "gold_leaf_id": "3.2",
+      "note": "Wire language also lives in awareness training."
+    },
+    {
+      "query": "How do we pull a malicious inbox rule?",
+      "gold_leaf_id": "3.1",
+      "note": ""
+    },
+    {
+      "query": "User clicked a login page that looked like Microsoft. Do we reset the password?",
+      "gold_leaf_id": "2.3",
+      "note": ""
+    },
+    {
+      "query": "What do we tell the rest of the company after a campaign?",
+      "gold_leaf_id": "5.1",
+      "note": ""
+    },
+    {
+      "query": "Where is the sample header stored for the mailbox search?",
+      "gold_leaf_id": "2.1",
+      "note": ""
+    }
+  ],
+  "nodes": {
+    "1": {"id": "1", "title": "Intake", "parent_id": null, "children": ["1.1", "1.2"], "content": "", "level": 1},
+    "1.1": {"id": "1.1", "title": "Report channels", "parent_id": "1", "children": [], "content": "Users report phishing with the mail-client Report button or by forwarding as an attachment to phishing@internal. Do not paste the full URL in chat. Help desk opens a ticket, tags it phishing, and assigns the on-call analyst. After-hours pages go to the SOC only when payroll or an executive mailbox is involved.", "level": 2},
+    "1.2": {"id": "1.2", "title": "Severity", "parent_id": "1", "children": [], "content": "Sev-3 is a campaign with no clicks. Sev-2 is a credential harvest with at least one submit. Sev-1 is BEC, payroll change, or a requested wire. Severity can go up, never down, until the mailbox is clean. Do not close Sev-1 because the user says they caught it in time.", "level": 2},
+    "2": {"id": "2", "title": "Analysis", "parent_id": null, "children": ["2.1", "2.2", "2.3"], "content": "", "level": 1},
+    "2.1": {"id": "2.1", "title": "Preserve headers and the sample", "parent_id": "2", "children": [], "content": "Save the original .eml, full headers, and any attachment hash to the ticket before detonation. The sample is the source of truth for mailbox search. Do not ask the user to forward again if the first copy is intact. Strip the user's password if they typed it into the ticket.", "level": 2},
+    "2.2": {"id": "2.2", "title": "URL, attachment, and lookalike domain", "parent_id": "2", "children": [], "content": "Open URLs only in the detonation sandbox. Record the final redirect, TLS cert, and brand impersonated. Lookalike domains that swap a character in the executive's name are BEC until proven otherwise. A Microsoft-themed login page is credential harvest even if MFA later blocked it.", "level": 2},
+    "2.3": {"id": "2.3", "title": "Credential harvest handling", "parent_id": "2", "children": [], "content": "If the user submitted a password to a fake Microsoft or Okta page, reset that password, revoke sessions, and require MFA re-enrollment. Check sign-in logs for a new city or a new OAuth app in the next hour. A reset without session revoke leaves the attacker in the mailbox. Do not wait for the user to pick a new password before revoke.", "level": 2},
+    "3": {"id": "3", "title": "Containment", "parent_id": null, "children": ["3.1", "3.2", "3.3"], "content": "", "level": 1},
+    "3.1": {"id": "3.1", "title": "Mailbox rules, forwarding, and OAuth", "parent_id": "3", "children": [], "content": "Search the victim mailbox for new inbox rules that hide mail, forward to an external address, or move messages with subject invoice or wire. Remove those rules from the admin portal, not from the user's Outlook. Review OAuth grants added in the last 72 hours. A hidden rule is more dangerous than the original phish.", "level": 2},
+    "3.2": {"id": "3.2", "title": "Wire and payroll freeze", "parent_id": "3", "children": [], "content": "If the CFO or other executive received a CEO-looking email to wire money today, the first action is a finance freeze. Call finance on a known number before any payment. Do not verify using phone numbers in the email. Freeze the payment queue for that vendor until the commander clears it. Do not start with a forensic deep-dive. BEC succeeds when the wire leaves, not when the email arrives.", "level": 2},
+    "3.3": {"id": "3.3", "title": "Purge the campaign", "parent_id": "3", "children": [], "content": "Use the message id and subject from the preserved sample to purge remaining copies. Block the sending domain and the payload hash at the gateway. Do not block a whole free-mail provider. Confirm purge counts in the ticket. Users who already clicked stay in 2.3 even after purge.", "level": 2},
+    "4": {"id": "4", "title": "Recovery", "parent_id": null, "children": ["4.1"], "content": "", "level": 1},
+    "4.1": {"id": "4.1", "title": "Mailbox and identity hygiene", "parent_id": "4", "children": [], "content": "After rules are gone and sessions revoked, watch the mailbox for 24 hours. Confirm MFA is on and no new forwarding. If a vendor bank change was requested, finance re-validates the account out of band. Return the user to normal mail only when those checks pass.", "level": 2},
+    "5": {"id": "5", "title": "Awareness and close", "parent_id": null, "children": ["5.1", "5.2"], "content": "", "level": 1},
+    "5.1": {"id": "5.1", "title": "Internal notice", "parent_id": "5", "children": [], "content": "After a campaign, tell the rest of the company with a short internal notice: what the subject looked like, that finance never requests a payment by email, and how to report. Do not include the live URL. Do not shame the clickers. Executive BEC notices go through communications, not the help-desk template.", "level": 2},
+    "5.2": {"id": "5.2", "title": "Close criteria", "parent_id": "5", "children": [], "content": "Close when the campaign is purged, harvested credentials are reset, inbox rules are gone, and finance confirms no payment left. Attach the sample hash and the purge count. If a wire left, the ticket stays open under fraud, not phishing.", "level": 2}
+  }
+}

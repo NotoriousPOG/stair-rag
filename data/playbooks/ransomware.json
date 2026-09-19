@@ -1,0 +1,65 @@
+{
+  "id": "ransomware",
+  "title": "Ransomware incident response playbook",
+  "domain": "cybersecurity",
+  "source": "authored",
+  "summary": "NIST SP 800-61 style ransomware runbook. Leaves are the retrieval units: isolate, preserve, restore, notify.",
+  "root_ids": ["1", "2", "3", "4", "5", "6"],
+  "gold_queries": [
+    {
+      "query": "When do we isolate an encrypted host?",
+      "gold_leaf_id": "3.1",
+      "note": "Isolate is mentioned during detection as something not to do yet."
+    },
+    {
+      "query": "How do we tell scareware from real encryption?",
+      "gold_leaf_id": "2.2",
+      "note": ""
+    },
+    {
+      "query": "Who is on the after-hours ransomware bridge?",
+      "gold_leaf_id": "1.1",
+      "note": ""
+    },
+    {
+      "query": "Should we pay the ransom to get the decryptor?",
+      "gold_leaf_id": "5.3",
+      "note": "Payment language also appears in legal notice text."
+    },
+    {
+      "query": "Where do we keep a copy of memory and the ransom note?",
+      "gold_leaf_id": "3.4",
+      "note": ""
+    },
+    {
+      "query": "When do we tell regulators and customers?",
+      "gold_leaf_id": "6.2",
+      "note": ""
+    }
+  ],
+  "nodes": {
+    "1": {"id": "1", "title": "Preparation", "parent_id": null, "children": ["1.1", "1.2", "1.3"], "content": "", "level": 1},
+    "1.1": {"id": "1.1", "title": "Roles and after-hours contacts", "parent_id": "1", "children": [], "content": "The incident commander is the on-call SOC lead. Legal, communications, infrastructure, and endpoint engineering join a dedicated ransomware bridge within 15 minutes of a Sev-1 page. After hours, page the commander first, then legal. Do not create a new Slack channel per host. Keep one bridge and one ticket. Executive updates go through the commander only.", "level": 2},
+    "1.2": {"id": "1.2", "title": "Backups and restore drills", "parent_id": "1", "children": [], "content": "Immutable backups sit on a separate identity plane. Weekly restore drills must prove a domain controller and one line-of-business app can return from backup inside the RTO. A backup that has never been restored is not a recovery plan. Record the last successful restore date on the playbook cover sheet.", "level": 2},
+    "1.3": {"id": "1.3", "title": "EDR, logging, and golden images", "parent_id": "1", "children": [], "content": "Every Windows and Linux server in scope must run the current EDR policy with ransomware canaries enabled. Forward Sysmon, authentication, and VPN logs to the SIEM with 30 days hot. Maintain golden images that are known-clean as of the last patch Tuesday. Isolation actions in this playbook assume EDR network-contain works; if it does not, fall back to switch ACL.", "level": 2},
+    "2": {"id": "2", "title": "Detection and analysis", "parent_id": null, "children": ["2.1", "2.2", "2.3"], "content": "", "level": 1},
+    "2.1": {"id": "2.1", "title": "Initial indicators", "parent_id": "2", "children": [], "content": "Treat mass file-rename, volume shadow copy deletion, and a ransom note named README or RECOVER as a Sev-1 until proven otherwise. A single encrypted home directory is still in scope. Do not isolate yet: collect the hostname, user, EDR alert id, and first-seen time. Isolation too early can wipe volatile evidence and break telemetry.", "level": 2},
+    "2.2": {"id": "2.2", "title": "Confirm encryption versus scareware", "parent_id": "2", "children": [], "content": "Scareware shows a full-screen lock message but files still open from a known-good account. Real encryption fails to open documents, photos, and databases, and entropy of targeted extensions jumps. Check whether shadow copies still exist. If files open normally, treat it as scareware and stay in detection. If files do not open, move to scope. Do not reboot into a decryptor advertised on the lock screen.", "level": 2},
+    "2.3": {"id": "2.3", "title": "Scope affected hosts and identity", "parent_id": "2", "children": [], "content": "Search EDR and the SIEM for the same note hash, the same extension, and the same service account. Map admin sessions, VPN source IPs, and GPO changes in the two hours before first encryption. Identity compromise often precedes the encryptor. Write a scope table: host, user, first encrypted file, current isolation state. Update it every 15 minutes.", "level": 2},
+    "3": {"id": "3", "title": "Containment", "parent_id": null, "children": ["3.1", "3.2", "3.3", "3.4"], "content": "", "level": 1},
+    "3.1": {"id": "3.1", "title": "Isolate endpoints", "parent_id": "3", "children": [], "content": "Isolate an encrypted host only after the commander confirms encryption in 2.2 and the hostname is on the scope table. Use EDR network-contain first so the agent keeps talking to the console. If EDR contain fails, apply a switch ACL that still allows the management VLAN. Do not power off. Do not isolate backup appliances or the SIEM. Domain controllers are isolated only with identity-team approval because it can freeze the rest of the estate.", "level": 2},
+    "3.2": {"id": "3.2", "title": "Disable compromised accounts", "parent_id": "3", "children": [], "content": "Disable the user and any service account that launched the encryptor. Revoke refresh tokens and VPN certificates. Reset local admin passwords on isolated hosts after memory capture, not before. Leave the disabled account in place as a honey token: alert if it authenticates again.", "level": 2},
+    "3.3": {"id": "3.3", "title": "Block C2, payload, and note hashes", "parent_id": "3", "children": [], "content": "Push the encryptor hash, C2 domains, and ransom-note hash to EDR, proxy, and email filters. If the strain is known, add the documented mutex and onion callback. Blocking is containment, not eradication. Do not sinkhole until packet capture for the first hour is stored.", "level": 2},
+    "3.4": {"id": "3.4", "title": "Preserve volatile evidence", "parent_id": "3", "children": [], "content": "Keep a copy of memory and the ransom note on the evidence share before any rebuild. Capture RAM, prefetch, and the EDR timeline in the same ticket path. Photograph the lock screen. Do not run a decryptor against production disks. The stored note copy holds the victim id needed later for negotiation records even if we do not pay.", "level": 2},
+    "4": {"id": "4", "title": "Eradication", "parent_id": null, "children": ["4.1", "4.2"], "content": "", "level": 1},
+    "4.1": {"id": "4.1", "title": "Remove persistence and the encryptor", "parent_id": "4", "children": [], "content": "After containment, hunt for scheduled tasks, new services, WMI subscriptions, and GPO logon scripts that relaunch the payload. Remove them on a known-clean admin station, not from an infected host. Reimage rather than cleaning if persistence is unclear. Confirm the hash is gone in EDR before moving the host to recovery.", "level": 2},
+    "4.2": {"id": "4.2", "title": "Credential reset and patch the entry", "parent_id": "4", "children": [], "content": "Reset krbtgt twice if a domain admin was in scope. Rotate VPN, backup, and hypervisor credentials. Patch the exploited service (VPN, file-transfer, or exposed RDP) before any restore. Restoring into the same hole is a second incident.", "level": 2},
+    "5": {"id": "5", "title": "Recovery", "parent_id": null, "children": ["5.1", "5.2", "5.3"], "content": "", "level": 1},
+    "5.1": {"id": "5.1", "title": "Restore from known-good backups", "parent_id": "5", "children": [], "content": "Restore only snapshots taken before the earliest malicious login, not merely before the first ransom note. Scan restored volumes with EDR before joining production networks. Bring identity services up first, then file, then applications. Users do not get access until the commander marks the host recovered.", "level": 2},
+    "5.2": {"id": "5.2", "title": "Rebuild versus restore", "parent_id": "5", "children": [], "content": "Rebuild from golden images when backup integrity is uncertain or the host was a beachhead. Restore when the backup is immutable, tested, and predates compromise. Do not mix: a restored disk on a still-infected hypervisor will encrypt again. Document the choice in the ticket.", "level": 2},
+    "5.3": {"id": "5.3", "title": "Ransom payment decision", "parent_id": "5", "children": [], "content": "Payment is an executive and legal decision, never a SOC action. Default is do not pay. Decryptors are unreliable, payment funds crime, and we already have backups. If legal later authorizes negotiation, the commander still does not send cryptocurrency. Record any third-party negotiator in the ticket. A decryptor is not a substitute for eradication.", "level": 2},
+    "6": {"id": "6", "title": "Post-incident", "parent_id": null, "children": ["6.1", "6.2"], "content": "", "level": 1},
+    "6.1": {"id": "6.1", "title": "Lessons learned", "parent_id": "6", "children": [], "content": "Hold a hotwash within five business days. Capture what the ToC missed: a step with no owner, a backup that failed, an isolate action that broke telemetry. Update this playbook the same week. Lessons that stay in a slide deck are not lessons.", "level": 2},
+    "6.2": {"id": "6.2", "title": "Regulatory, customer, and insurer notice", "parent_id": "6", "children": [], "content": "Legal owns notice. Provide them the timeline, data types on encrypted shares, and whether exfil is evidenced. Do not tell customers to pay a ransom. Insurers may ask for the note and the isolate timestamps. SOC supplies facts, not legal conclusions. If exfil is unconfirmed, say unconfirmed.", "level": 2}
+  }
+}
