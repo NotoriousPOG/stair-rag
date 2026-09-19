@@ -37,6 +37,8 @@ A repo that cites STAIR, shows chunk RAG vs ToC retrieval in `docs/stair-overvie
 
 Status: Planned
 
+See `docs/toc-validation-roadmap.svg`. Pipeline: parse headings, generate a candidate ToC, check coverage, check hierarchy, check heading-to-text alignment, approve or fall back.
+
 ### Outcome
 
 Users upload markdown or PDF, get a candidate ToC, repair it, then index leaves.

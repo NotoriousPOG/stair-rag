@@ -6,6 +6,8 @@ This is a teaching implementation of STAIR (STructure Aware Information Retrieve
 
 ![How STAIR retrieval works compared with length-chunk RAG, plus a proposed generate-and-validate ToC pipeline](docs/stair-overview.svg)
 
+![Generated ToC validation roadmap: parse headings, generate a candidate ToC, check coverage, hierarchy, and heading-to-text alignment, then use STAIR or fall back](docs/toc-validation-roadmap.svg)
+
 ## Paper
 
 Kumar, V., Pulivarthi, M., Kumar, V., Sen, J., Bhat, R. A., & Joshi, S. (2026). *STAIR (STructure Aware Information Retriever): A novel dataset and LLM based retriever for document structure augmentation*. arXiv:2609.03874. https://doi.org/10.48550/arXiv.2609.03874
@@ -35,7 +37,7 @@ STAIR keeps the outline as the address space:
 
 The paper's limitation is real: **you need a table of contents**. Incident-response playbooks already have one (preparation, detection, containment, recovery), so they are a natural corpus.
 
-Generating a ToC for unstructured files, then validating it, is the proposed extension in the diagram. That path is not implemented here.
+Generating a ToC for unstructured files, then validating it, is the proposed extension. **Shipped today:** markdown heading parse, hierarchy checks, fail-closed validate, leaf retrieval, extractive answer. **Not shipped:** LLM-generated ToCs, coverage/alignment thresholds, and the flat vs native vs generated experiment.
 
 ## Run
 

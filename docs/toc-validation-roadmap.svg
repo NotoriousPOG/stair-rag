@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" role="img" aria-labelledby="title desc">
+  <title id="title">Generated ToC validation roadmap</title>
+  <desc id="desc">Planned workflow for creating, testing, and validating tables of contents for uploaded documents. Paper: Kumar et al., arXiv:2609.03874, 2026.</desc>
+  <rect width="1280" height="760" fill="#f8fafc"/>
+  <text x="640" y="42" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="28" font-weight="700" fill="#1e3a8a">Generated ToC validation roadmap</text>
+  <text x="640" y="68" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" fill="#64748b">Planned workflow for creating, testing, and validating tables of contents for uploaded documents.</text>
+
+  <!-- Panel 1 -->
+  <rect x="20" y="88" width="780" height="560" rx="18" fill="#eef6ff" stroke="#bfdbfe"/>
+  <circle cx="52" cy="122" r="16" fill="#2563eb"/>
+  <text x="52" y="128" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#fff">1</text>
+  <text x="78" y="128" font-family="ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="700" fill="#1e3a8a">Validation pipeline</text>
+  <text x="78" y="148" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#475569">From document to a validated table of contents (ToC).</text>
+
+  <!-- Six steps -->
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="36" y="168" width="114" height="210" rx="12" fill="#fff" stroke="#dbeafe"/>
+    <circle cx="56" cy="190" r="11" fill="#2563eb"/>
+    <text x="56" y="194" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">1</text>
+    <text x="72" y="188" font-size="12" font-weight="700" fill="#0f172a">Parse</text>
+    <text x="72" y="202" font-size="12" font-weight="700" fill="#0f172a">headings</text>
+    <text x="46" y="226" font-size="11" fill="#475569">Extract heading</text>
+    <text x="46" y="240" font-size="11" fill="#475569">candidates from</text>
+    <text x="46" y="254" font-size="11" fill="#475569">the document</text>
+    <text x="46" y="268" font-size="11" fill="#475569">(style, regex,</text>
+    <text x="46" y="282" font-size="11" fill="#475569">or LLM).</text>
+    <rect x="50" y="300" width="86" height="60" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <line x1="60" y1="314" x2="126" y2="314" stroke="#94a3b8" stroke-width="3"/>
+    <line x1="60" y1="326" x2="126" y2="326" stroke="#94a3b8" stroke-width="3"/>
+    <line x1="60" y1="338" x2="110" y2="338" stroke="#94a3b8" stroke-width="3"/>
+
+    <polygon points="154,268 168,275 154,282" fill="#60a5fa"/>
+
+    <rect x="172" y="168" width="114" height="210" rx="12" fill="#fff" stroke="#dbeafe"/>
+    <circle cx="192" cy="190" r="11" fill="#2563eb"/>
+    <text x="192" y="194" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">2</text>
+    <text x="208" y="188" font-size="12" font-weight="700" fill="#0f172a">Generate</text>
+    <text x="208" y="202" font-size="12" font-weight="700" fill="#0f172a">candidate ToC</text>
+    <text x="182" y="226" font-size="11" fill="#475569">Organize headings</text>
+    <text x="182" y="240" font-size="11" fill="#475569">into a hierarchy</text>
+    <text x="182" y="254" font-size="11" fill="#475569">with titles and</text>
+    <text x="182" y="268" font-size="11" fill="#475569">levels.</text>
+    <circle cx="204" cy="314" r="4" fill="#2563eb"/>
+    <circle cx="204" cy="328" r="4" fill="#2563eb"/>
+    <circle cx="204" cy="342" r="4" fill="#2563eb"/>
+    <circle cx="204" cy="356" r="4" fill="#93c5fd"/>
+
+    <polygon points="290,268 304,275 290,282" fill="#60a5fa"/>
+
+    <rect x="308" y="168" width="114" height="210" rx="12" fill="#fff" stroke="#dbeafe"/>
+    <circle cx="328" cy="190" r="11" fill="#2563eb"/>
+    <text x="328" y="194" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">3</text>
+    <text x="344" y="188" font-size="12" font-weight="700" fill="#0f172a">Check</text>
+    <text x="344" y="202" font-size="12" font-weight="700" fill="#0f172a">coverage</text>
+    <text x="318" y="226" font-size="11" fill="#475569">Ensure key</text>
+    <text x="318" y="240" font-size="11" fill="#475569">content in the</text>
+    <text x="318" y="254" font-size="11" fill="#475569">document is</text>
+    <text x="318" y="268" font-size="11" fill="#475569">covered by the</text>
+    <text x="318" y="282" font-size="11" fill="#475569">ToC.</text>
+    <text x="348" y="318" font-size="16" fill="#16a34a">✓</text>
+    <text x="348" y="338" font-size="16" fill="#16a34a">✓</text>
+    <text x="348" y="358" font-size="16" fill="#16a34a">✓</text>
+
+    <polygon points="426,268 440,275 426,282" fill="#60a5fa"/>
+
+    <rect x="444" y="168" width="114" height="210" rx="12" fill="#fff" stroke="#dbeafe"/>
+    <circle cx="464" cy="190" r="11" fill="#2563eb"/>
+    <text x="464" y="194" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">4</text>
+    <text x="480" y="188" font-size="12" font-weight="700" fill="#0f172a">Check</text>
+    <text x="480" y="202" font-size="12" font-weight="700" fill="#0f172a">hierarchy</text>
+    <text x="454" y="226" font-size="11" fill="#475569">Validate order,</text>
+    <text x="454" y="240" font-size="11" fill="#475569">nesting, and no</text>
+    <text x="454" y="254" font-size="11" fill="#475569">skipped levels.</text>
+    <circle cx="501" cy="312" r="8" fill="#2563eb"/>
+    <circle cx="486" cy="340" r="7" fill="#60a5fa"/>
+    <circle cx="501" cy="354" r="7" fill="#93c5fd"/>
+    <circle cx="516" cy="340" r="7" fill="#60a5fa"/>
+    <line x1="501" y1="320" x2="486" y2="333" stroke="#2563eb" stroke-width="2"/>
+    <line x1="501" y1="320" x2="516" y2="333" stroke="#2563eb" stroke-width="2"/>
+    <line x1="501" y1="320" x2="501" y2="347" stroke="#2563eb" stroke-width="2"/>
+
+    <polygon points="562,268 576,275 562,282" fill="#60a5fa"/>
+
+    <rect x="580" y="168" width="114" height="210" rx="12" fill="#fff" stroke="#dbeafe"/>
+    <circle cx="600" cy="190" r="11" fill="#2563eb"/>
+    <text x="600" y="194" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">5</text>
+    <text x="616" y="188" font-size="12" font-weight="700" fill="#0f172a">Check</text>
+    <text x="616" y="202" font-size="12" font-weight="700" fill="#0f172a">alignment</text>
+    <text x="590" y="226" font-size="11" fill="#475569">Confirm each</text>
+    <text x="590" y="240" font-size="11" fill="#475569">ToC entry matches</text>
+    <text x="590" y="254" font-size="11" fill="#475569">relevant body</text>
+    <text x="590" y="268" font-size="11" fill="#475569">text (similarity).</text>
+    <rect x="598" y="300" width="78" height="56" rx="6" fill="#f8fafc" stroke="#93c5fd"/>
+    <circle cx="656" cy="328" r="10" fill="none" stroke="#2563eb" stroke-width="2"/>
+    <line x1="663" y1="336" x2="670" y2="346" stroke="#2563eb" stroke-width="2"/>
+
+    <polygon points="698,268 712,275 698,282" fill="#60a5fa"/>
+
+    <rect x="716" y="168" width="68" height="210" rx="12" fill="#fff" stroke="#dbeafe"/>
+    <circle cx="750" cy="190" r="11" fill="#2563eb"/>
+    <text x="750" y="194" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">6</text>
+    <text x="750" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Approve</text>
+    <text x="750" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">or fall</text>
+    <text x="750" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">back</text>
+    <text x="750" y="270" text-anchor="middle" font-size="10" fill="#475569">Use the ToC</text>
+    <text x="750" y="284" text-anchor="middle" font-size="10" fill="#475569">or do not.</text>
+    <rect x="728" y="300" width="44" height="56" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="750" y="322" text-anchor="middle" font-size="12" fill="#16a34a">✓</text>
+    <text x="750" y="338" text-anchor="middle" font-size="12" fill="#16a34a">✓</text>
+    <text x="750" y="354" text-anchor="middle" font-size="12" fill="#16a34a">✓</text>
+  </g>
+
+  <!-- Decision -->
+  <rect x="250" y="396" width="300" height="48" rx="12" fill="#fff" stroke="#bfdbfe"/>
+  <text x="400" y="418" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Validation passes?</text>
+  <text x="400" y="434" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#64748b">coverage, hierarchy, alignment all meet thresholds</text>
+
+  <path d="M 330 444 L 220 480" fill="none" stroke="#16a34a" stroke-width="3"/>
+  <rect x="186" y="468" width="52" height="24" rx="12" fill="#16a34a"/>
+  <text x="212" y="485" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#fff">Yes</text>
+
+  <path d="M 470 444 L 580 480" fill="none" stroke="#dc2626" stroke-width="3"/>
+  <rect x="554" y="468" width="52" height="24" rx="12" fill="#dc2626"/>
+  <text x="580" y="485" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#fff">No</text>
+
+  <rect x="36" y="508" width="360" height="118" rx="12" fill="#ecfdf3" stroke="#86efac"/>
+  <text x="56" y="538" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#14532d">Use structure-aware retrieval</text>
+  <text x="56" y="560" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#166534">Use the validated ToC for STAIR-style</text>
+  <text x="56" y="576" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#166534">leaf retrieval, then answer from that leaf.</text>
+  <text x="56" y="600" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#64748b">Shipped for markdown playbooks with a ToC.</text>
+
+  <rect x="420" y="508" width="360" height="118" rx="12" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="440" y="538" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#991b1b">Fall back to flat or heading-aware retrieval</text>
+  <text x="440" y="560" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#7f1d1d">Use length chunks or heading windows</text>
+  <text x="440" y="576" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#7f1d1d">without treating a bad ToC as STAIR.</text>
+  <text x="440" y="600" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#64748b">Shipped: validate fails closed. Do not index errors.</text>
+
+  <!-- Panel 2 -->
+  <rect x="820" y="88" width="440" height="560" rx="18" fill="#eef6ff" stroke="#bfdbfe"/>
+  <circle cx="852" cy="122" r="16" fill="#2563eb"/>
+  <text x="852" y="128" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#fff">2</text>
+  <text x="878" y="122" font-family="ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="700" fill="#1e3a8a">Repo and experiments</text>
+  <text x="878" y="142" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#475569">Build, explore, and evaluate in the public repo.</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="840" y="164" width="400" height="84" rx="12" fill="#fff" stroke="#dbeafe"/>
+    <circle cx="862" cy="186" r="11" fill="#2563eb"/>
+    <text x="862" y="190" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">1</text>
+    <text x="882" y="186" font-size="14" font-weight="700" fill="#0f172a">Paper summary and citations</text>
+    <text x="882" y="206" font-size="12" fill="#475569">Concise summary of STAIR, related work,</text>
+    <text x="882" y="222" font-size="12" fill="#475569">and SearchTome numbers. Shipped in README.</text>
+
+    <rect x="840" y="258" width="400" height="84" rx="12" fill="#fff" stroke="#dbeafe"/>
+    <circle cx="862" cy="280" r="11" fill="#2563eb"/>
+    <text x="862" y="284" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">2</text>
+    <text x="882" y="280" font-size="14" font-weight="700" fill="#0f172a">Visual explanation of STAIR</text>
+    <text x="882" y="300" font-size="12" fill="#475569">Diagram of chunk RAG vs ToC-leaf retrieval</text>
+    <text x="882" y="316" font-size="12" fill="#475569">and where generated ToCs fit. Shipped above.</text>
+
+    <rect x="840" y="352" width="400" height="84" rx="12" fill="#fff" stroke="#dbeafe"/>
+    <circle cx="862" cy="374" r="11" fill="#2563eb"/>
+    <text x="862" y="378" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">3</text>
+    <text x="882" y="374" font-size="14" font-weight="700" fill="#0f172a">CLI retrieval on a validated ToC</text>
+    <text x="882" y="394" font-size="12" fill="#475569">Validate markdown, then `stair answer`.</text>
+    <text x="882" y="410" font-size="12" fill="#475569">No web demo. Shipped for playbooks.</text>
+
+    <rect x="840" y="446" width="400" height="84" rx="12" fill="#fff" stroke="#dbeafe"/>
+    <circle cx="862" cy="468" r="11" fill="#2563eb"/>
+    <text x="862" y="472" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">4</text>
+    <text x="882" y="468" font-size="14" font-weight="700" fill="#0f172a">Experiment: flat vs native vs generated</text>
+    <text x="882" y="488" font-size="12" fill="#475569">Compare chunk, native ToC, and generated</text>
+    <text x="882" y="504" font-size="12" fill="#475569">ToC retrieval on a shared document set. Planned.</text>
+
+    <rect x="840" y="540" width="400" height="88" rx="12" fill="#fff" stroke="#dbeafe"/>
+    <circle cx="862" cy="562" r="11" fill="#2563eb"/>
+    <text x="862" y="566" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">5</text>
+    <text x="882" y="562" font-size="14" font-weight="700" fill="#0f172a">Metrics: Recall@1, Recall@3, nDCG@3</text>
+    <text x="882" y="582" font-size="12" fill="#475569">Paper numbers are SearchTome. Local gold-set</text>
+    <text x="882" y="598" font-size="12" fill="#475569">eval is shipped and labeled as not SearchTome.</text>
+  </g>
+
+  <!-- Footer -->
+  <rect x="20" y="664" width="1240" height="80" rx="14" fill="#eef6ff" stroke="#bfdbfe"/>
+  <text x="48" y="694" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Research hypothesis</text>
+  <text x="240" y="694" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#334155">A generated and validated ToC can preserve much of the benefit of native structure</text>
+  <text x="240" y="712" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#334155">while expanding STAIR-style retrieval to messy real-world documents.</text>
+  <text x="48" y="732" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#475569">Paper source: Kumar et al., STAIR (STructure Aware Information Retriever): A novel dataset and LLM based retriever for document structure augmentation, arXiv:2609.03874, 2026. Educational implementation. Not affiliated with the authors.</text>
+</svg>
